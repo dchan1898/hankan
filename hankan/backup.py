@@ -83,7 +83,7 @@ def schedule(app):
 def restore(source, key, target):
     from . import create_app
 
-    source, key, target = map(lambda p: Path(p).resolve(), (source, key, target))
+    source, key, target = (Path(p).resolve() for p in (source, key, target))
     if target.exists():
         raise FileExistsError("복구할 경로는 새 폴더여야 합니다.")
     if not (source / "hankan.sqlite").is_file() or not key.is_file():
