@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="split">
+  <section class="card pad stack">
+    <h2>백업 실행 결과</h2><p>{{ result }}</p>
+    <small>실행 중 매시간 확인해 매월 첫 실행 시점에 한 번 저장합니다.</small>
+    {% for item in copies %}<div class="row">{{ icon('shield') }}{{ item.name }} {{ badge('보관 중') }}</div>{% endfor %}
+  </section>
+  <div class="tip"><strong>{{ roles[g.user.role] }} · {{ g.user.login }}</strong>
+    <p>계약과 사진은 서버에 백업됩니다. 복구에 필요한 연락처 키는 별도 장소에 보관하세요.</p></div>
+</div>
+{% endblock %}

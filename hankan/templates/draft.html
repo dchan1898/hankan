@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<form method="post" class="card pad stack">
+  {{ token(c.version) }}
+  <h2>계약 당사자</h2>
+  <dl><div><dt>임대인</dt><dd>{{ owner.name }} · {{ owner.contact|phone }}</dd></div>
+    <div><dt>임차인</dt><dd>{{ item.name }} · {{ item.contact|phone }}</dd></div></dl>
+  <small>소유자 계정과 승인된 입주 신청의 정보입니다. 당사자를 확인한 후 조건을 입력하세요.</small>
+  <div class="grid">
+    {{ input('목적물 주소 및 위치','address',c.address) }}
+    {{ input('면적 (㎡)','area',c.area,'number',0.01,999999.99,0.01) }}
+    {{ input('계약 시작일','start',c.start,'date') }}{{ input('계약 종료일','end',c.end,'date') }}
+    {{ input('입주일','movein',c.movein,'date') }}{{ costs(c) }}
+  </div>
+  <label>해제·해지 조건<textarea name="termination" maxlength="2000" required>{{ c.termination }}</textarea></label>
+  <label>특약<textarea name="terms" maxlength="2000" required>{{ c.terms }}</textarea></label>
+  <div class="actions"><button>초안 저장</button><a href="/contracts">취소</a></div>
+</form>
+{% endblock %}

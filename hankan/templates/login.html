@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="split">
+  <form class="card pad stack" method="post">
+    {{ token() }}
+    {% if signup %}{{ input('이름','name') }}{{ input('연락처','contact','','tel') }}{% endif %}
+    <label>아이디<input required type="text" name="login" autocomplete="username" maxlength="32"></label>
+    <label>비밀번호<input required name="password" autocomplete="{{ 'new-password' if signup else 'current-password' }}" minlength="10" maxlength="128" type="password"></label>
+    {% if signup %}<small>아이디는 영문·숫자·밑줄·하이픈 3~32자, 비밀번호는 10~128자로 입력하세요.</small>{% endif %}
+    <button>{{ '임차인 가입' if signup else '로그인' }}</button>
+    {% if not signup %}<a href="/signup">처음 방문하셨나요? 임차인 가입 {{ icon('arrow') }}</a>{% endif %}
+  </form>
+  <div class="tip"><strong>{{ icon('shield') }} {{ '시연용 계정 안내' if demo else '계정 안내' }}</strong>
+    {% if demo %}<p>서버를 실행한 창에서 아이디와 이번 실행의 시연 비밀번호를 확인하세요.</p>
+    <dl><div><dt>임대인</dt><dd>owner</dd></div><div><dt>가족 관리자</dt><dd>family</dd></div><div><dt>임차인</dt><dd>tenant</dd></div></dl>
+    <p>가상 정보만 입력해 주세요. 서버를 종료하면 시연 데이터가 사라집니다.</p>
+    {% else %}<p>임차인은 직접 가입할 수 있습니다. 임대인과 가족 관리자는 최초 설정한 각자의 계정으로 로그인하세요.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

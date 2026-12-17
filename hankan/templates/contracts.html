@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+{% for a in ready %}
+<div class="card pad row"><strong>{{ a.name }} 님 · 입주 승인</strong>
+<a class="btn" href="/contracts/new/{{ a.id }}">계약서 작성</a></div>
+{% endfor %}
+{% for c in items %}
+<section class="card pad stack">
+  <div class="row"><h2>{{ c.tenant }} 님 · HK-{{ '%03d'|format(c.id) }}</h2>{{ badge(c.status) }}</div>
+  <p>{{ c.address }}</p><p>{{ c.start }} ~ {{ c.end }} {% if c.actual %} · 실제 퇴거 {{ c.actual }}{% endif %}</p>
+  <div class="actions"><a class="btn" href="/contracts/{{ c.id }}">계약서 보기</a>
+    <a class="btn outline" href="/contracts/{{ c.id }}/print">{{ icon('print') }} PDF 출력</a>
+    {% if c.status in ('확정','종료') %}<a href="/payments">월세 내역 {{ icon('arrow') }}</a>{% endif %}</div>
+</section>
+{% endfor %}
+{% if not items and not ready %}{{ empty('작성된 계약서가 없습니다.') }}{% endif %}
+{% endblock %}

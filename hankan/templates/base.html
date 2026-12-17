@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b35">
+  <title>{{ title|default('안내') }} · 한칸 임대 관리</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+{% macro icon(name) -%}<svg aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>{%- endmacro %}
+{% macro token(v=none) -%}
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  {% if v is not none %}<input type="hidden" name="version" value="{{ v }}">{% endif %}
+{%- endmacro %}
+{% macro input(label,name,value='',kind='text',lo=none,hi=none,step=none,required=true) -%}
+  <label>{{ label }}<input name="{{ name }}" type="{{ kind }}" value="{{ value }}"
+      {% if lo!=none %}min="{{ lo }}"{% endif %} {% if hi!=none %}max="{{ hi }}"{% endif %}
+      {% if step %}step="{{ step }}"{% endif %} {% if required %}required{% endif %}></label>
+{%- endmacro %}
+{% macro costs(c) -%}
+  {{ input('보증금 (원)','deposit',c.deposit,'number',0) }}
+  {{ input('월세 (원)','rent',c.rent,'number',0) }}
+  {{ input('관리비 (원)','fee',c.fee,'number',0) }}
+{%- endmacro %}
+{% macro badge(state) -%}
+  <span class="badge {{ 'bad' if state in ['거절','반려','미납'] else 'neutral' if state in ['미등록','모집 마감','종료','취소','비공개'] else 'warm' if state in ['초안','검토 중','접수','계약 예정'] else '' }}">{{ state }}</span>
+{%- endmacro %}
+{% macro empty(text) -%}<div class="card empty">{{ icon('info') }}<span>{{ text }}</span></div>{%- endmacro %}
+{% macro photo() -%}
+  {% if photos %}<div class="hero"><img id="photo" src="/photos/{{ photos[0].id }}" alt="상가 내부">
+    <span class="on-photo">{{ badge(state) }}</span></div>
+  {% else %}<div class="no-image">{{ icon('building') }}사진이 없습니다</div>{% endif %}
+{%- endmacro %}
+{% macro amounts(c) %}
+  <dl class="money">
+    <div><dt>보증금</dt><dd>{{ c.deposit|won }}</dd></div>
+    <div><dt>월세</dt><dd>{{ c.rent|won }}</dd></div>
+    <div><dt>관리비</dt><dd>{{ c.fee|won }}</dd></div>
+  </dl>
+{% endmacro %}
+{% set menu=[('/unit','공실 둘러보기','building'),('/login','로그인','shield'),('/signup','임차인 가입','users')] %}
+{% if g.staff %}
+  {% set menu=[('/','전체 현황','grid'),('/unit','공실 관리','building'),('/applications','입주 신청','users'),('/contracts','계약 관리','file'),('/payments','납부 관리','wallet'),('/departures','퇴거 관리','door'),('/backups','계정과 백업','shield')] %}
+{% elif g.user %}
+  {% set menu=[('/unit','공실 둘러보기','building'),('/applications','내 입주 신청','users'),('/contracts','내 계약','file'),('/payments','내 납부 이력','wallet'),('/departures','퇴거 신청','door')] %}
+{% endif %}
+<body class="{{ 'printing' if printing else '' }}">
+<a class="skip" href="#main">본문으로 이동</a>
+<aside>
+  <a href="/" class="brand"><span>{{ icon('door') }}</span>한칸</a>
+  <p class="slogan">우리 상가, 한눈에</p>
+  <nav aria-label="임대 관리">
+    {% for path,text,ico in menu %}
+    <a href="{{ path }}" {% if request.path==path or (path!='/' and request.path.startswith(path+'/')) %}aria-current="page"{% endif %}>{{ icon(ico) }}{{ text }}
+      {% if path=='/applications' and count %}<b>{{ count }}</b>{% endif %}</a>
+    {% endfor %}
+  </nav>
+  <div class="identity">
+    <span>{{ g.user.name[:1] if g.user else icon('users') }}</span>
+    <div><strong>{{ g.user.name+' 님' if g.user else '방문자' }}</strong>
+    <small>{{ roles[g.user.role] if g.user else '로그인 전' }}</small></div>
+  </div>
+</aside>
+<div class="workspace">
+  <header><div>내 상가 {{ icon('arrow') }} <strong>{{ title|default('안내') }}</strong></div>
+    <div>{% if demo %}<span class="demo">가상 데이터</span>{% endif %}
+      {% if g.user %}
+      <form method="post" action="/logout">{{ token() }}<button class="outline">로그아웃</button></form>
+      {% else %}<a class="btn outline" href="/login">로그인</a>{% endif %}</div>
+  </header>
+  <main id="main">
+    {% for msg in get_flashed_messages() %}<div class="notice flash" role="status">{{ icon('check') }}{{ msg }}</div>{% endfor %}
+    {% block heading %}<div class="page-title"><h1>{{ title }}</h1></div>{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if room %}
+<div class="split">
+  <section class="card">
+    {{ photo() }}
+    {% if photos|length > 1 %}<div class="thumbs">
+      {% for p in photos %}<a href="/photos/{{ p.id }}" data-photo><img src="/photos/{{ p.id }}" alt="상가 사진 {{ loop.index }}"></a>{% endfor %}
+    </div>{% endif %}
+    <div class="pad">
+      <div class="row"><h2>한칸 상가 · {{ room.floor }}층</h2>{{ badge('공개 모집 중' if room.public else '비공개') }}</div>
+      <p class="address">{{ icon('pin') }} {{ room.address }} {{ room.detail }}</p>
+      {{ amounts(room) }}
+      <dl><div><dt>전용 면적</dt><dd>{{ '%g'|format(room.area) }}㎡</dd></div>
+        <div><dt>입주 가능일</dt><dd>{{ room.available }}</dd></div></dl>
+    </div>
+  </section>
+  <section class="card pad stack">
+  {% if g.staff %}
+    <h2>모집 관리</h2>
+    <a class="btn outline" href="/unit/edit">{{ icon('edit') }} 정보 수정</a>
+    {% if lease %}
+      <p>계약이 확정된 상가입니다. 실제 퇴거를 완료한 후 다시 모집할 수 있습니다.</p>
+      <a class="btn" href="/contracts/{{ lease.id }}">계약서 보기</a>
+    {% else %}
+      <p>{{ '입주 신청을 받고 있습니다.' if room.public else '조건과 입주 가능일을 확인한 후 공개해 주세요.' }}</p>
+      <form method="post" action="/unit/{{ 'hide' if room.public else 'publish' }}">{{ token(room.version) }}
+        <button>{{ '비공개로 변경' if room.public else '공개 모집 시작' }}</button></form>
+      <details><summary>상가 삭제</summary>
+        <p>신규 신청을 막고 기존 이력은 보존합니다.</p>
+        <form method="post" action="/unit/delete" data-confirm="상가를 삭제 처리할까요?">{{ token(room.version) }}<button class="danger">삭제 처리</button></form>
+      </details>
+    {% endif %}
+  {% elif not g.user %}
+    <h2>입주를 희망하시나요?</h2><p>임차인 계정으로 로그인한 후 신청할 수 있습니다.</p>
+    <a class="btn" href="/login">로그인</a><a class="btn outline" href="/signup">임차인 가입</a>
+  {% elif mine %}
+    <h2>신청 내역이 있습니다</h2><a href="/applications" class="btn">내 입주 신청 보기</a>
+  {% else %}
+    <h2>입주 신청</h2>
+    {% set earliest=[room.available,g.today]|max %}
+    <form method="post" action="/applications" class="stack">{{ token(room.version) }}
+      {{ input('신청자 이름','name',g.user.name) }}{{ input('연락처','contact',g.user.contact|phone,'tel') }}
+      {{ input('입주 희망일','movein',earliest,'date',earliest) }}
+      {{ input('희망 기간 (개월)','months',12,'number',1,1200) }}
+      {{ input('면담 희망일','interview',g.today,'date',g.today) }}
+      <small>최종 면담 일정은 전화나 대면으로 조율합니다.</small>
+      <button>입주 신청하기 {{ icon('arrowRight') }}</button>
+    </form>
+  {% endif %}
+  </section>
+</div>
+{% else %}
+  {{ empty('등록된 상가가 없습니다.' if g.staff else '현재 공개 모집 중인 공실이 없습니다.') }}
+  {% if g.staff %}<a class="btn" href="/unit/edit">{{ icon('plus') }} 상가 등록</a>
+  {% elif g.user %}<a class="btn" href="/contracts">내 계약 확인</a>{% endif %}
+{% endif %}
+{% endblock %}

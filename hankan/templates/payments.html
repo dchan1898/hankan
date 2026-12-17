@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="actions"><a class="btn {{ 'outline' if only else '' }}" href="/payments">전체 내역</a>
+  <a class="btn {{ '' if only else 'outline' }}" href="/payments?filter=unpaid">미납만 보기</a></div>
+<p>은행 이체 내역을 확인하고 기록합니다. 미등록 월은 미납 횟수에 포함하지 않습니다.</p>
+{% for c,entries,count,archive in groups %}
+<section class="card pad stack">
+  <div class="row"><h2>{{ c.tenant }} 님 · HK-{{ '%03d'|format(c.id) }}</h2>{{ badge(c.status) }}</div>
+  <p>{{ c.start }} ~ {{ c.end }} · 월세 {{ c.rent|won }} · 미납 <strong>{{ count }}회</strong></p>
+  {% for month,p in entries %}
+  <div class="month">
+    <div class="row"><strong>{{ month }}</strong>{% if p and p.paid %}<span>납부일 {{ p.paid }}</span>{% endif %}
+       {{ badge(p.status if p else '미등록') }}</div>
+    {% if p and p.reason %}<small>정정 사유　{{ p.reason }}</small>{% endif %}
+    {% if g.staff %}
+    <details><summary>{{ '기록 정정' if p else '납부 기록' }}</summary>
+      <form class="stack" method="post" action="/payments/{{ c.id }}/{{ month }}">
+        {{ token(p.version if p else 0) }}
+        <div class="grid">
+          <label>납부 상태<select name="status">
+          {% for option in ['납부','미납','미등록'] if p or option!='미등록' %}
+            <option {% if p and p.status==option %}selected{% endif %}>{{ option }}</option>
+          {% endfor %}
+          </select></label>
+          {{ input('실제 납부일','paid',p.paid if p and p.paid else g.today,'date',hi=g.today,required=false) }}
+          {% if p %}{{ input('정정 사유','reason') }}{% endif %}
+        </div>
+        <button>{{ '정정 저장' if p else '납부 기록 저장' }}</button>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+  {% else %}<small>현재 기록 대상인 월이 없습니다.</small>{% endfor %}
+  {% for p in archive %}<small>집계 제외 · {{ p.month }} · {{ p.status }} {{ p.paid or '' }}</small>{% endfor %}
+</section>
+{% else %}{{ empty('미납으로 확인된 달이 없습니다.' if only else '납부를 관리할 계약이 없습니다.') }}{% endfor %}
+{% endblock %}

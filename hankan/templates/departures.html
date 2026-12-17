@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if lease %}
+<form method="post" action="/departures/request/{{ lease.id }}" class="card pad stack">
+  {{ token() }}<h2>{{ lease.address }}</h2><p>계약 기간 {{ lease.start }} ~ {{ lease.end }}</p>
+  {{ input('퇴거 예정일','planned',g.today,'date',g.today) }}
+  <label>신청 사유<textarea name="reason" maxlength="500" required></textarea></label>
+  <label class="check"><input name="late" type="checkbox" value="yes">계약 종료일 이후 퇴거라면 별도 협의가 필요함을 확인합니다.</label>
+  <button>퇴거 신청하기</button>
+</form>
+{% endif %}
+{% for d in items %}
+<section class="card pad stack">
+  <div class="row"><h2>{{ d.tenant }} 님 · 퇴거 예정 {{ d.planned }}</h2>{{ badge(d.status) }}</div>
+  <p>계약 기간 {{ d.start }} ~ {{ d.end }}</p><p>신청 사유　{{ d.reason }}</p>
+  {% if d.feedback %}<p>반려 사유　{{ d.feedback }}</p>{% endif %}
+  {% if d.actual %}<p>실제 퇴거일　{{ d.actual }}</p>{% endif %}
+  {% if d.status=='승인' %}<p>실제 퇴거 확인 전까지 계약은 유지됩니다.</p>{% endif %}
+  {% if g.staff and d.status=='접수' %}
+    <form method="post" action="/departures/{{ d.id }}">{{ token() }}<button name="status" value="승인">퇴거 승인</button></form>
+    <details><summary>반려하기</summary><form method="post" class="stack" action="/departures/{{ d.id }}">
+      {{ token() }}{{ input('반려 사유','feedback') }}<button name="status" value="반려" class="danger">반려</button></form></details>
+  {% elif g.staff and d.status=='승인' %}
+    <form method="post" action="/departures/{{ d.id }}" class="stack">
+      {{ token() }}{{ input('실제 퇴거일','actual',g.today,'date',d.start,g.today) }}
+      <label class="check"><input name="checked" type="checkbox" value="yes" required>실제 퇴거를 확인했습니다. 계약을 종료하고 비공개 공실로 변경합니다.</label>
+      <button name="status" value="완료">퇴거 완료</button>
+    </form>
+  {% endif %}
+</section>
+{% else %}{% if not lease %}{{ empty('퇴거 신청이 없습니다. 시작된 확정 계약만 신청할 수 있습니다.') }}{% endif %}{% endfor %}
+{% endblock %}

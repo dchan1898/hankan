@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if not g.staff %}<a class="btn" href="/unit">공실 둘러보기 {{ icon('arrow') }}</a>{% endif %}
+{% if items and g.staff %}
+<div class="actions tools"><label>신청자 검색<input type="search" id="search" placeholder="이름으로 찾기"></label>
+  <label>처리 상태<select id="state"><option value="">전체</option>
+  {% for status in ['검토 중','면담 예정','승인','거절','계약 연결','모집 마감'] %}<option>{{ status }}</option>{% endfor %}
+  </select></label>
+</div>
+{% endif %}
+{% for a in items %}
+<section class="card pad stack" data-name="{{ a.name }}" data-state="{{ a.status }}">
+  <div class="row"><h2>{{ a.name }} 님</h2>{{ badge(a.status) }}</div>
+  <dl class="grid">
+    <div><dt>신청일</dt><dd>{{ a.created[:10] }}</dd></div>
+    <div><dt>면담 희망일</dt><dd>{{ a.interview }}</dd></div>
+    <div><dt>입주 희망일</dt><dd>{{ a.movein }}</dd></div>
+    <div><dt>희망 기간</dt><dd>{{ a.months }}개월</dd></div>
+  </dl>
+  {% if a.reason %}<p>{{ a.reason }}</p>{% endif %}
+  <details><summary>연락처 및 처리 내역</summary>
+    <p>{{ a.contact|phone }} · {{ a.handled_at or '접수 후 검토 중입니다.' }}</p>
+  </details>
+  {% if g.staff and a.status in transitions %}
+    <div class="actions">
+    {% if a.status=='승인' %}
+      <a class="btn" href="{{ '/contracts/'~a.draft if a.draft else '/contracts/new/'~a.id }}">{{ '계약 초안 보기' if a.draft else '계약서 작성' }}</a>
+    {% endif %}
+    <form method="post" action="/applications/{{ a.id }}" class="actions">{{ token() }}
+      <input type="hidden" name="previous" value="{{ a.status }}">
+      {% for s in transitions[a.status] if s!='거절' %}
+      <button name="status" value="{{ s }}" class="{{ 'outline' if s=='면담 예정' else '' }}">{{ s }}</button>
+      {% endfor %}
+    </form>
+    </div>
+    <details><summary>신청 거절</summary>
+      <form class="stack" method="post" action="/applications/{{ a.id }}" data-confirm="거절하면 연결된 초안도 취소됩니다. 처리할까요?">
+        {{ token() }}<input type="hidden" name="previous" value="{{ a.status }}">
+        {{ input('거절 사유','reason') }}<button class="danger" name="status" value="거절">거절 처리</button>
+      </form>
+    </details>
+  {% elif a.status=='계약 연결' or a.draft %}<a href="/contracts">내역 보기 {{ icon('arrow') }}</a>{% endif %}
+</section>
+{% else %}{{ empty('접수된 신청이 없습니다.') }}{% endfor %}
+<p id="no-results" hidden>검색 조건에 맞는 신청자가 없습니다.</p>
+{% endblock %}

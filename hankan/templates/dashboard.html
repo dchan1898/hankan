@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block heading %}
+<div class="welcome">
+  <div><h1>반가워요, {{ roles[g.user.role] }}님</h1><p>오늘 처리할 임대 업무를 확인하세요.</p></div>
+  <time>{{ icon('calendar') }}{{ g.today.replace('-', '. ') }}</time>
+</div>
+{% endblock %}
+{% block content %}
+<section class="metrics card" aria-label="임대 현황 요약">
+  {% for path,label,value,suffix,caption,ico in [
+    ('/unit','관리 중인 상가',1 if room else 0,'개','1층 상가 · %g㎡'|format(room.area) if room else '상가 등록 필요','building'),
+    ('/applications','진행 중인 입주 신청',count,'건','검토 · 면담 · 승인','users'),
+    ('/contracts','현재 임대 상태',state,'','퇴거 확인 필요' if lease and lease.end<g.today else '공개 모집 중' if room and room.public else '비공개','file'),
+    ('/payments?filter=unpaid','확인된 미납',unpaid,'건','미등록 내역 제외','wallet')] %}
+    <a href="{{ path }}"><div class="row">{{ label }}{{ icon(ico) }}</div>
+    <strong>{{ value }}</strong> {{ suffix }}<small>{{ caption }}</small></a>
+  {% endfor %}
+</section>
+<div class="split">
+  <section class="card">
+    <div class="section-head"><h2>내 상가</h2><a href="/unit">상세 보기 {{ icon('arrow') }}</a></div>
+    {% if room %}
+      {{ photo() }}
+      <div class="pad">
+        <h2>한칸 상가 · {{ room.floor }}층</h2>
+        <p class="address">{{ icon('pin') }} {{ room.address }} {{ room.detail }}</p>
+        {{ amounts(room) }}
+      </div>
+    {% else %}
+    <div class="pad"><a href="/unit/edit" class="btn">상가 등록</a></div>
+    {% endif %}
+  </section>
+  <div class="stack">
+    <section class="card">
+      <div class="section-head"><h2>오늘 확인할 일</h2><span class="badge">{{ tasks|length }}건</span></div>
+      {% for ico,name,body,path in tasks %}
+      <a class="task" href="{{ path }}"><span>{{ icon(ico) }}</span>
+        <div><strong>{{ name }}</strong><small>{{ body }}</small></div>{{ icon('arrow') }}</a>
+      {% endfor %}
+    </section>
+    <div class="tip"><strong>{{ icon('leaf') }} 한칸 이용 안내</strong><p>계약서에 서명한 뒤 계약을 확정하세요. 월세는 이체 내역을 확인한 뒤 기록하세요.</p></div>
+  </div>
+</div>
+{% endblock %}

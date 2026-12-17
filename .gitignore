@@ -1,0 +1,17 @@
+.venv/
+venv/
+instance/
+*.db*
+*.sqlite*
+*.key
+*.pem
+.env*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.ruff_cache/
+.DS_Store
+.vscode/
+.idea/
+backups/

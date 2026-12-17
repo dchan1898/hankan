@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="card pad stack">
+  {{ token(version) }}
+  <div class="grid">
+    {{ input('주소','address',room.address) }}{{ input('상세 위치','detail',room.detail) }}
+    {{ input('층수','floor',1,'number',1,1) }}{{ input('전용 면적 (㎡)','area',room.area,'number',0.01,999999.99,0.01) }}
+    {{ costs(room) }}{{ input('입주 가능일','available',room.available or g.today,'date') }}
+  </div>
+  {% if photos %}<div class="thumbs">
+  {% for p in photos %}<label><img src="/photos/{{ p.id }}" alt="기존 사진 {{ loop.index }}">
+      <input type="checkbox" name="remove" value="{{ p.id }}"> 보관으로 이동</label>{% endfor %}
+  </div>{% endif %}
+  <label>사진 추가 (현재 사진 최대 10장)<input type="file" multiple name="images" accept="image/jpeg,image/png,image/webp"></label>
+  <small>JPG · PNG · WebP, 한 장당 최대 5MB. 처음 등록하면 비공개로 저장됩니다.</small>
+  <div class="actions"><button>저장</button><a href="/unit">취소</a></div>
+</form>
+{% endblock %}
